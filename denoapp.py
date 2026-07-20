@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify ,send_from_directory , abort
 import random
+import pandas as pd
 app = Flask(__name__)
 import oracledb
 from decimal import Decimal
@@ -443,49 +444,49 @@ def denominations():
             cur = conn.cursor()
             
             cur.execute("""
-                SELECT 
-                    PTHCASHIER,
-                    COUNT(DISTINCT CASE 
-                                    WHEN PTHSUBTYPE = 0 
-                                        AND PTHTYPE = 1 
-                                        AND PTHSTATUS = 5 
-                                        AND PTHAMOUNTSALES - PTHAMOUNTRETURNS <> 0 
-                                    THEN TO_CHAR(PTHSTART,'HH24') 
-                                END) AS SALES_HOURS,
-                    SUM(CASE 
-                        WHEN PTHSUBTYPE = 0 
-                            AND PTHTYPE = 1 
-                            AND PTHSTATUS = 5 
-                            AND PTHAMOUNTSALES - PTHAMOUNTRETURNS <> 0 
-                        THEN 1 
-                        ELSE 0 
-                        END) AS TOTAL_CUSTOMER,
-                    TO_CHAR(MIN(CASE WHEN PTHSUBTYPE = 500 THEN PTHSTART END), 'DD-MON-YY HH24:MI:SS') AS LOGIN,
-                    TO_CHAR(MAX(CASE WHEN PTHSUBTYPE = 0 
-                                    AND PTHSTATUS = 5 
-                                    AND PTHAMOUNTSALES - PTHAMOUNTRETURNS <> 0 
-                                THEN PTHSTART END), 'DD-MON-YY HH24:MI:SS') AS LAST_SALE,
-                    TO_CHAR(MAX(CASE WHEN PTHSUBTYPE = 400 THEN PTHSTART END), 'DD-MON-YY HH24:MI:SS') AS DECLARE,
-                    TO_CHAR(MIN(CASE WHEN PTHSTATUS = 5 AND PTHAMOUNTSALES - PTHAMOUNTRETURNS <> 0 THEN PTHSTART END), 'DD-MON-YY HH24:MI:SS') AS FIRST_BILL,
-                    TO_CHAR(MAX(CASE WHEN PTHSTATUS = 5 AND PTHAMOUNTSALES - PTHAMOUNTRETURNS <> 0 THEN PTHSTART END), 'DD-MON-YY HH24:MI:SS') AS LAST_BILL,
-                    TO_CHAR(
-                        TRUNC((MAX(CASE WHEN PTHSUBTYPE = 0 
-                                        AND PTHSTATUS = 5 
-                                        AND PTHAMOUNTSALES - PTHAMOUNTRETURNS <> 0 
-                                    THEN PTHSTART END) - MIN(CASE WHEN PTHSUBTYPE = 500 THEN PTHSTART END)) * 24)
-                    , 'FM00') || ':' ||
-                    TO_CHAR(
-                        TRUNC(MOD((MAX(CASE WHEN PTHSUBTYPE = 0 
+                    SELECT 
+                        PTHCASHIER,
+                        COUNT(DISTINCT CASE 
+                                        WHEN PTHSUBTYPE = 0 
+                                            AND PTHTYPE = 1 
                                             AND PTHSTATUS = 5 
                                             AND PTHAMOUNTSALES - PTHAMOUNTRETURNS <> 0 
-                                        THEN PTHSTART END) -
-                                MIN(CASE WHEN PTHSUBTYPE = 500 THEN PTHSTART END)) * 24 * 60, 60))
-                    , 'FM00') AS HOURS_SPENT_IN_POS
-                    FROM GOLDPROD.POSTRAHEADER@GOLD_SERVER
-                    WHERE PTHSITE = :store_id
-                    AND PTHBUSDATE = TRUNC(SYSDATE -(:back_days + 6/24))
-                    AND PTHCASHIER = :cashier_id
-                    GROUP BY PTHCASHIER
+                                        THEN TO_CHAR(PTHSTART,'HH24') 
+                                    END) AS SALES_HOURS,
+                        SUM(CASE 
+                            WHEN PTHSUBTYPE = 0 
+                                AND PTHTYPE = 1 
+                                AND PTHSTATUS = 5 
+                                AND PTHAMOUNTSALES - PTHAMOUNTRETURNS <> 0 
+                            THEN 1 
+                            ELSE 0 
+                            END) AS TOTAL_CUSTOMER,
+                        TO_CHAR(MIN(CASE WHEN PTHSUBTYPE = 500 THEN PTHSTART END), 'DD-MON-YY HH24:MI:SS') AS LOGIN,
+                        TO_CHAR(MAX(CASE WHEN PTHSUBTYPE = 0 
+                                        AND PTHSTATUS = 5 
+                                        AND PTHAMOUNTSALES - PTHAMOUNTRETURNS <> 0 
+                                    THEN PTHSTART END), 'DD-MON-YY HH24:MI:SS') AS LAST_SALE,
+                        TO_CHAR(MAX(CASE WHEN PTHSUBTYPE = 400 THEN PTHSTART END), 'DD-MON-YY HH24:MI:SS') AS DECLARE,
+                        TO_CHAR(MIN(CASE WHEN PTHSTATUS = 5 AND PTHAMOUNTSALES - PTHAMOUNTRETURNS <> 0 THEN PTHSTART END), 'DD-MON-YY HH24:MI:SS') AS FIRST_BILL,
+                        TO_CHAR(MAX(CASE WHEN PTHSTATUS = 5 AND PTHAMOUNTSALES - PTHAMOUNTRETURNS <> 0 THEN PTHSTART END), 'DD-MON-YY HH24:MI:SS') AS LAST_BILL,
+                        TO_CHAR(
+                            TRUNC((MAX(CASE WHEN PTHSUBTYPE = 0 
+                                            AND PTHSTATUS = 5 
+                                            AND PTHAMOUNTSALES - PTHAMOUNTRETURNS <> 0 
+                                        THEN PTHSTART END) - MIN(CASE WHEN PTHSUBTYPE = 500 THEN PTHSTART END)) * 24)
+                        , 'FM00') || ':' ||
+                        TO_CHAR(
+                            TRUNC(MOD((MAX(CASE WHEN PTHSUBTYPE = 0 
+                                                AND PTHSTATUS = 5 
+                                                AND PTHAMOUNTSALES - PTHAMOUNTRETURNS <> 0 
+                                            THEN PTHSTART END) -
+                                    MIN(CASE WHEN PTHSUBTYPE = 500 THEN PTHSTART END)) * 24 * 60, 60))
+                        , 'FM00') AS HOURS_SPENT_IN_POS
+                        FROM GOLDPROD.POSTRAHEADER@GOLD_SERVER
+                        WHERE PTHSITE = :store_id
+                        AND PTHBUSDATE = TRUNC(SYSDATE -(:back_days + 6/24))
+                        AND PTHCASHIER = :cashier_id
+                        GROUP BY PTHCASHIER
                 """, {"store_id": store_id, "cashier_id": cashier_id , "back_days": back_days})
 
             bill_row = cur.fetchone()
@@ -514,17 +515,83 @@ def denominations():
                     denom_row["created_dt"] = denom_row["created_dt"].isoformat()
                 records.append(denom_row)
           
-            query = """
-                --VOID 
-                SELECT 'VOID' STATUS, AUTHORIZED_BY||'-'||SUPERVISOR_NAME NAME, COUNT(DISTINCT RECEIPT_NO||COUNTER_NO)BILL_COUNT,SUM(LINE_VALUE)VALUE FROM GOLDPROD.GRAND_POS_REQ_AUTHORIZATION@GOLD_SERVER G WHERE STORE_GROUP = STORE_ID AND BUSINESS_DATE = TRUNC(SYSDATE - (:back_days + 6/24)) AND STORE_ID =:store_id AND CASHIER_ID= :cashier_id AND REQUESTED_ACTION='Cancel line' GROUP BY AUTHORIZED_BY||'-'||SUPERVISOR_NAME UNION ALL
-                --RETURN
-                SELECT 'RETURN' STATUS, AUTHORIZED_BY||'-'||SUPERVISOR_NAME NAME, COUNT(DISTINCT RECEIPT_NO||COUNTER_NO)BILL_COUNT,SUM(LINE_VALUE)VALUE FROM GOLDPROD.GRAND_POS_REQ_AUTHORIZATION@GOLD_SERVER G WHERE STORE_GROUP = STORE_ID AND BUSINESS_DATE = TRUNC(SYSDATE - (:back_days + 6/24)) AND STORE_ID =:store_id AND CASHIER_ID= :cashier_id AND REQUESTED_ACTION='Product Return' GROUP BY AUTHORIZED_BY||'-'||SUPERVISOR_NAME UNION ALL
-                --VOID ALL 
-                SELECT 'VOID ALL' STATUS, AUTHORIZED_BY||'-'||SUPERVISOR_NAME NAME, COUNT(DISTINCT RECEIPT_NO||COUNTER_NO)BILL_COUNT,SUM(LINE_VALUE)VALUE FROM GOLDPROD.GRAND_POS_CANCEL_RECEIPT_D@GOLD_SERVER G WHERE BUSINESS_DATE = TRUNC(SYSDATE - (:back_days + 6/24)) AND STORE_ID =:store_id AND SITE_GROUP = STORE_ID AND CASHIER_ID= :cashier_id GROUP BY AUTHORIZED_BY||'-'||SUPERVISOR_NAME UNION ALL 
-                --SUSPENDED
-                SELECT DISTINCT 'SUSPENDED' STATUS,'',COUNT(*) BILL_COUNT,SUM(PTHAMOUNTSALES-PTHAMOUNTRETURNS)VALUE FROM GOLDPROD.POSTRAHEADER@GOLD_SERVER WHERE PTHSITE= : store_id AND PTHBUSDATE= TRUNC(SYSDATE - (:back_days + 6/24)) AND PTHSTATUS=2 AND PTHCASHIER= :cashier_id  AND PTHAMOUNTSALES-PTHAMOUNTRETURNS <>0
+            # query = """
+            #     --VOID 
+            #     SELECT 'VOID' STATUS, AUTHORIZED_BY||'-'||SUPERVISOR_NAME NAME, COUNT(DISTINCT RECEIPT_NO||COUNTER_NO)BILL_COUNT,SUM(LINE_VALUE)VALUE FROM GOLDPROD.GRAND_POS_REQ_AUTHORIZATION@GOLD_SERVER G WHERE STORE_GROUP = STORE_ID AND BUSINESS_DATE = TRUNC(SYSDATE - (:back_days + 6/24)) AND STORE_ID =:store_id AND CASHIER_ID= :cashier_id AND REQUESTED_ACTION='Cancel line' GROUP BY AUTHORIZED_BY||'-'||SUPERVISOR_NAME UNION ALL
+            #     --RETURN
+            #     SELECT 'RETURN' STATUS, AUTHORIZED_BY||'-'||SUPERVISOR_NAME NAME, COUNT(DISTINCT RECEIPT_NO||COUNTER_NO)BILL_COUNT,SUM(LINE_VALUE)VALUE FROM GOLDPROD.GRAND_POS_REQ_AUTHORIZATION@GOLD_SERVER G WHERE STORE_GROUP = STORE_ID AND BUSINESS_DATE = TRUNC(SYSDATE - (:back_days + 6/24)) AND STORE_ID =:store_id AND CASHIER_ID= :cashier_id AND REQUESTED_ACTION='Product Return' GROUP BY AUTHORIZED_BY||'-'||SUPERVISOR_NAME UNION ALL
+            #     --VOID ALL 
+            #     SELECT 'VOID ALL' STATUS, AUTHORIZED_BY||'-'||SUPERVISOR_NAME NAME, COUNT(DISTINCT RECEIPT_NO||COUNTER_NO)BILL_COUNT,SUM(LINE_VALUE)VALUE FROM GOLDPROD.GRAND_POS_CANCEL_RECEIPT_D@GOLD_SERVER G WHERE BUSINESS_DATE = TRUNC(SYSDATE - (:back_days + 6/24)) AND STORE_ID =:store_id AND SITE_GROUP = STORE_ID AND CASHIER_ID= :cashier_id GROUP BY AUTHORIZED_BY||'-'||SUPERVISOR_NAME UNION ALL 
+            #     --SUSPENDED
+            #     SELECT DISTINCT 'SUSPENDED' STATUS,'',COUNT(*) BILL_COUNT,SUM(PTHAMOUNTSALES-PTHAMOUNTRETURNS)VALUE FROM GOLDPROD.POSTRAHEADER@GOLD_SERVER WHERE PTHSITE= : store_id AND PTHBUSDATE= TRUNC(SYSDATE - (:back_days + 6/24)) AND PTHSTATUS=2 AND PTHCASHIER= :cashier_id  AND PTHAMOUNTSALES-PTHAMOUNTRETURNS <>0
                 
-                """
+            #     """
+
+
+            query = """
+                               SELECT 'VOID' STATUS,
+                                    AUTHORIZED_BY||'-'||SUPERVISOR_NAME NAME,
+                                    COUNT(DISTINCT RECEIPT_NO||COUNTER_NO) BILL_COUNT,
+                                    SUM(LINE_VALUE) VALUE
+                                FROM GOLDPROD.GRAND_POS_REQ_AUTHORIZATION@GOLD_SERVER G
+                                WHERE STORE_GROUP = STORE_ID
+                                AND BUSINESS_DATE = TRUNC(SYSDATE - (:back_days + 6/24))
+                                AND STORE_ID = :store_id
+                                AND CASHIER_ID = :cashier_id
+                                AND REQUESTED_ACTION = 'Cancel line'
+                                GROUP BY AUTHORIZED_BY||'-'||SUPERVISOR_NAME
+                                UNION ALL
+                                SELECT 'RETURN' STATUS,
+                                    AUTHORIZED_BY||'-'||SUPERVISOR_NAME NAME,
+                                    COUNT(DISTINCT RECEIPT_NO||COUNTER_NO),
+                                    SUM(LINE_VALUE)
+                                FROM GOLDPROD.GRAND_POS_REQ_AUTHORIZATION@GOLD_SERVER G
+                                WHERE STORE_GROUP = STORE_ID
+                                AND BUSINESS_DATE = TRUNC(SYSDATE - (:back_days + 6/24))
+                                AND STORE_ID = :store_id
+                                AND CASHIER_ID = :cashier_id
+                                AND REQUESTED_ACTION = 'Product Return'
+                                GROUP BY AUTHORIZED_BY||'-'||SUPERVISOR_NAME
+                                UNION ALL
+                                SELECT 'VOID ALL' STATUS,
+                                    AUTHORIZED_BY||'-'||SUPERVISOR_NAME NAME,
+                                    COUNT(DISTINCT RECEIPT_NO||COUNTER_NO),
+                                    SUM(LINE_VALUE)
+                                FROM GOLDPROD.GRAND_POS_CANCEL_RECEIPT_D@GOLD_SERVER G
+                                WHERE BUSINESS_DATE = TRUNC(SYSDATE - (:back_days + 6/24))
+                                AND STORE_ID = :store_id
+                                AND SITE_GROUP = STORE_ID
+                                AND CASHIER_ID = :cashier_id
+                                GROUP BY AUTHORIZED_BY||'-'||SUPERVISOR_NAME
+                                UNION ALL
+                                SELECT 'SUSPENDED' STATUS,
+                                    '',
+                                    COUNT(*) BILL_COUNT,
+                                    SUM(PTHAMOUNTSALES - PTHAMOUNTRETURNS) VALUE
+                                FROM GOLDPROD.POSTRAHEADER@GOLD_SERVER
+                                WHERE PTHSITE = :store_id
+                                AND PTHBUSDATE = TRUNC(SYSDATE - (:back_days + 6/24))
+                                AND PTHSTATUS = 2
+                                AND PTHCASHIER = :cashier_id
+                                AND PTHAMOUNTSALES - PTHAMOUNTRETURNS <> 0
+                                HAVING SUM(PTHAMOUNTSALES - PTHAMOUNTRETURNS) <> 0
+                                UNION ALL
+                                -- CREDIT SALES
+                                SELECT 'CREDIT SALES' STATUS,
+                                    GET_CUST_NAME(PTHCSM) NAME,
+                                    COUNT(DISTINCT PTHID),
+                                    SUM(PTTTENDERAMOUNT)
+                                FROM GOLDPROD.POSTRAHEADER@GOLD_SERVER H
+                                JOIN GOLDPROD.POSTRATENDER@GOLD_SERVER T
+                                ON H.PTHID = T.PTTTXID
+                                WHERE H.PTHSTATUS = '5'
+                                AND H.PTHMODE = '1'
+                                AND H.PTHTYPE = '1'
+                                AND H.PTHBUSDATE = TRUNC(SYSDATE - (:back_days + 6/24))
+                                AND H.PTHSITE = :store_id
+                                AND T.PTTTENDERTYPE = '53'
+                                GROUP BY PTHCSM, PTHCASHIER
+                                """
             params = {
                 "store_id": store_id,
                 "cashier_id": cashier_id ,
@@ -539,6 +606,7 @@ def denominations():
                     'Void': ['VOID', 'Cancel line'],
                     'Void All': ['VOID ALL'],
                     'Suspended': ['SUSPENDED'],
+                    'Credit Sales': ['CREDIT SALES'],
                 }
                 
                 grouped_data = {}
@@ -551,17 +619,24 @@ def denominations():
                         if status in statuses:
                             group_name = group
                             break
-                    
+
                     if group_name:
                         if group_name not in grouped_data:
                             grouped_data[group_name] = []
-                        if row['NAME'] :
-                            name_parts = row['NAME'].split('-')[-1]  
+
+                        # --- NAME HANDLING ---
+                        if row['NAME']:
+                            name_parts = row['NAME'].split('-')[-1]
                         else:
                             name_parts = " -- "
-                        clean_name = re.sub(r'^\d+', '', name_parts) 
+
+                    
+                        if group_name == "Credit Sales":
+                            clean_name = row['NAME']  # no modification
+                        else:
+                            clean_name = re.sub(r'^\d+', '', name_parts)
+
                         grouped_data[group_name].append({
-                            # "STATUS": status,
                             "NAME": clean_name,
                             "BILL_COUNT": row['BILL_COUNT'],
                             "VALUE": row['VALUE']
@@ -1357,6 +1432,203 @@ def helpus():
             return render_template_string(html_template, rows=rows)
         except Exception as e:
             return f"Error: {str(e)}"
+
+
+
+
+
+
+
+
+
+
+@app.route('/bill', methods=['GET'])
+def get_bill():
+    conn = None
+
+    try:
+        # =========================
+        # LOG INPUTS
+        # =========================
+        txnum = request.args.get("txnum")
+        site = request.args.get("site")
+        busdate_raw = request.args.get("busdate")
+
+        print("txnum:", txnum)
+        print("site:", site)
+        print("busdate:", busdate_raw)
+
+        # =========================
+        # VALIDATION
+        # =========================
+        if not txnum or not site or not busdate_raw:
+            return jsonify({
+                "status": "error",
+                "message": "Missing required parameters"
+            }), 400
+
+        # =========================
+        # DATE PARSING (FIXED)
+        # =========================
+        busdate = None
+
+        # Try ISO format first (from C#)
+        try:
+            busdate = datetime.strptime(busdate_raw, "%Y-%m-%d")
+        except ValueError:
+            # fallback format (optional support)
+            try:
+                busdate = datetime.strptime(busdate_raw, "%d-%b-%y")
+            except ValueError:
+                return jsonify({
+                    "status": "error",
+                    "message": "Invalid date format. Use yyyy-MM-dd (2026-05-12)"
+                }), 400
+
+        # =========================
+        # DB CONNECTION
+        # =========================
+        conn = connection()
+
+        if conn is None:
+            return jsonify({
+                "status": "error",
+                "message": "Database connection failed"
+            }), 500
+
+        # =========================
+        # HEADER QUERY
+        # =========================
+        header_query = """
+        SELECT *
+        FROM GOLDPROD.POSTRAHEADER@GOLD_SERVER
+        WHERE PTHTXNUM = :txnum
+          AND PTHSITE = :site
+          AND PTHBUSDATE = :busdate
+        """
+
+        header_df = pd.read_sql(
+            header_query,
+            conn,
+            params={
+                "txnum": txnum,
+                "site": site,
+                "busdate": busdate
+            }
+        )
+
+        # =========================
+        # NOT FOUND
+        # =========================
+        if header_df.empty:
+            return jsonify({
+                "status": "error",
+                "message": "Bill not found"
+            }), 404
+
+        # =========================
+        # BUILD BILL NUMBER
+        # =========================
+        pos = str(header_df.loc[0, "PTHCR"])
+        final_bill_num = f"{site}{pos}{txnum}"
+
+        # =========================
+        # ITEMS QUERY
+        # =========================
+        items_query = """
+        SELECT
+            PTHSTART,
+            PTHEND,
+            PTSTOTALPRICE,
+            PTSTOTALDISC,
+            PTSTYPE,
+            PTSTXID,
+            PTSSALESVARCODE,
+            PTSTILLCODE,
+            PTHBUSDATE,
+            PTHSITE,
+            GET_LOC_NAME(PTHSITE) LOCATION,
+            PRODUCT_CODE,
+            SU,
+            GET_SU_DESC(PRODUCT_CODE, SU) DESCRIPTION,
+            SUM(PTSQTY) QTY,
+            SUM(PTSTOTALPRICE) TOT_SALE,
+            PTSTILLCODE BARCODE,
+
+            (
+                SELECT PTIMSNODE
+                FROM GOLDPROD.POSTRAITEM@GOLD_SERVER
+                WHERE PTITXID = PTSTXID
+                AND PTISALESVARCODE = PTSSALESVARCODE
+            ) PTIMSNODE,
+
+            (
+                SELECT PTIUNITPRICE
+                FROM GOLDPROD.POSTRAITEM@GOLD_SERVER
+                WHERE PTITXID = PTSTXID
+                AND PTISALESVARCODE = PTSSALESVARCODE
+            ) PTIUNITPRICE
+
+        FROM GOLDPROD.POSTRAHEADER@GOLD_SERVER,
+            GOLDPROD.POSTRASALESITEM@GOLD_SERVER,
+            GRAND_PRD_MASTER_FULL
+
+        WHERE PTHID = PTSTXID
+        AND INTERNAL_SU = PTSSALESVARCODE
+        AND PTHBUSDATE = :busdate
+        AND PTHSITE || PTHCR || PTHTXNUM = :final_bill_num
+
+        GROUP BY
+            PTHSTART,
+            PTHEND,
+            PTSTOTALPRICE,
+            PTSTOTALDISC,
+            PTSTYPE,
+            PTSTXID,
+            PTSSALESVARCODE,
+            PTSTILLCODE,
+            PTHBUSDATE,
+            PTHSITE,
+            PRODUCT_CODE,
+            SU
+
+        ORDER BY PRODUCT_CODE
+        """
+      
+        items_df = pd.read_sql(
+            items_query,
+            conn,
+            params={
+                "busdate": busdate,
+                "final_bill_num": final_bill_num
+            }
+        )
+
+        # =========================
+        # CLEAN NULLS
+        # =========================
+        items_df = items_df.where(pd.notnull(items_df), None)
+
+        # ========================= 
+        # SUCCESS RESPONSE
+        # =========================
+        return jsonify({
+            "status": "success",
+            "data": items_df.to_dict(orient="records")
+        })
+
+    except Exception as e:
+        # =========================
+        # GLOBAL ERROR HANDLER
+        # =========================
+        return jsonify({
+            "status": "error",
+            "exception": str(e)
+        }), 500
+
+    finally:
+        if conn:
+            conn.close()
 
 
 if __name__ == '__main__':
