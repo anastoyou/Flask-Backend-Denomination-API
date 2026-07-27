@@ -586,6 +586,7 @@ def denominations():
                                 WHERE H.PTHSTATUS = '5'
                                 AND H.PTHMODE = '1'
                                 AND H.PTHTYPE = '1'
+                                AND H.PTHCASHIER = :cashier_id
                                 AND H.PTHBUSDATE = TRUNC(SYSDATE - (:back_days + 6/24))
                                 AND H.PTHSITE = :store_id
                                 AND T.PTTTENDERTYPE = '53'
