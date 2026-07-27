@@ -565,16 +565,15 @@ def denominations():
                                 GROUP BY AUTHORIZED_BY||'-'||SUPERVISOR_NAME
                                 UNION ALL
                                 SELECT 'SUSPENDED' STATUS,
-                                    '',
-                                    COUNT(*) BILL_COUNT,
-                                    SUM(PTHAMOUNTSALES - PTHAMOUNTRETURNS) VALUE
+                                '' NAME,
+                                COUNT(*) BILL_COUNT,
+                                NVL(SUM(PTHAMOUNTSALES - PTHAMOUNTRETURNS), 0) VALUE
                                 FROM GOLDPROD.POSTRAHEADER@GOLD_SERVER
                                 WHERE PTHSITE = :store_id
                                 AND PTHBUSDATE = TRUNC(SYSDATE - (:back_days + 6/24))
                                 AND PTHSTATUS = 2
                                 AND PTHCASHIER = :cashier_id
-                                AND PTHAMOUNTSALES - PTHAMOUNTRETURNS <> 0
-                                HAVING SUM(PTHAMOUNTSALES - PTHAMOUNTRETURNS) <> 0
+                                AND (PTHAMOUNTSALES - PTHAMOUNTRETURNS) <> 0
                                 UNION ALL
                                 -- CREDIT SALES
                                 SELECT 'CREDIT SALES' STATUS,
