@@ -25,7 +25,7 @@ import requests
 load_dotenv()
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
-back_days = 1
+back_days = 0
 print(back_days)
 
 debug_arg = None
