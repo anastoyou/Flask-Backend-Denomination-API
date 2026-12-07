@@ -1,47 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Deno - Denomination</title>
   <link rel="icon" type="image/x-icon" href="/grand-logo.ico" />
   <style>
-    :root {
-      --bg: #f1f5f9;
-      --white: #ffffff;
-      --border: #d1d5db;
-      --border-light: #e5e7eb;
-      --text: #111827;
-      --muted: #6b7280;
-      --login-blue: #1d6ce0;
-      --login-blue-hover: #1558bd;
-      --save-indigo: #4f46e5;
-      --save-indigo-hover: #4338ca;
-      --note-bg: #efe9fe;
-      --note-text: #5b21b6;
-      --coin-bg: #e0e7ff;
-      --coin-text: #3730a3;
-      --pill-green-bg: #dcfce7;
-      --pill-green-text: #14532d;
-      --support-green: #69cf6d;
-      --support-green-hover: #53b857;
-      --logout-red: #ee4444;
-      --logout-red-hover: #dc2626;
-      --clear-slate: #6b7280;
-      --clear-slate-hover: #4b5563;
-      --print-teal: #10b981;
-      --print-teal-hover: #059669;
-    }
-
     * {
       box-sizing: border-box;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
     }
 
-    body {
+    html, body {
       margin: 0;
-      background: var(--white);
-      color: var(--text);
+      padding: 0;
+      height: 100%;
+      background: #ffffff;
+      color: #111827;
     }
 
     .hidden { display: none !important; }
@@ -54,36 +30,34 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: background 0.15s, opacity 0.15s;
+      display: inline-block;
+      text-align: center;
+      vertical-align: middle;
     }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .btn-login { background: var(--login-blue); color: #fff; font-size: 15px; padding: 10px 16px; }
-    .btn-login:hover:not(:disabled) { background: var(--login-blue-hover); }
+    .btn-login { background: #1d6ce0; color: #ffffff; font-size: 15px; padding: 10px 16px; width: 100%; }
+    .btn-login:hover:not(:disabled) { background: #1558bd; }
 
-    .btn-indigo { background: var(--save-indigo); color: #fff; }
-    .btn-indigo:hover:not(:disabled) { background: var(--save-indigo-hover); }
+    .btn-indigo { background: #4f46e5; color: #ffffff; }
+    .btn-indigo:hover:not(:disabled) { background: #4338ca; }
 
-    .btn-support { background: var(--support-green); color: #fff; }
-    .btn-support:hover:not(:disabled) { background: var(--support-green-hover); }
+    .btn-support { background: #69cf6d; color: #ffffff; }
+    .btn-support:hover:not(:disabled) { background: #53b857; }
 
-    .btn-logout { background: var(--logout-red); color: #fff; }
-    .btn-logout:hover:not(:disabled) { background: var(--logout-red-hover); }
+    .btn-logout { background: #ee4444; color: #ffffff; }
+    .btn-logout:hover:not(:disabled) { background: #dc2626; }
 
-    .btn-clear { background: var(--clear-slate); color: #fff; padding: 10px 18px; font-size: 14px; }
-    .btn-clear:hover:not(:disabled) { background: var(--clear-slate-hover); }
+    .btn-clear { background: #6b7280; color: #ffffff; padding: 10px 18px; font-size: 14px; }
+    .btn-clear:hover:not(:disabled) { background: #4b5563; }
 
-    .btn-print { background: var(--print-teal); color: #fff; padding: 10px 24px; font-size: 14px; }
-    .btn-print:hover:not(:disabled) { background: var(--print-teal-hover); }
+    .btn-print { background: #10b981; color: #ffffff; padding: 10px 24px; font-size: 14px; }
+    .btn-print:hover:not(:disabled) { background: #059669; }
 
-    .btn-amber { background: #f59e0b; color: #fff; }
+    .btn-amber { background: #f59e0b; color: #ffffff; }
     .btn-amber:hover:not(:disabled) { background: #d97706; }
 
-    .btn-outline { background: #fff; color: #374151; border: 1px solid var(--border); }
+    .btn-outline { background: #ffffff; color: #374151; border: 1px solid #d1d5db; }
     .btn-outline:hover:not(:disabled) { background: #f3f4f6; }
 
     input[type="text"],
@@ -93,18 +67,16 @@
     textarea {
       width: 100%;
       padding: 8px 11px;
-      border: 1px solid var(--border);
+      border: 1px solid #d1d5db;
       border-radius: 6px;
       font-size: 14px;
-      color: var(--text);
-      background: #fff;
+      color: #111827;
+      background: #ffffff;
       outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
     }
 
     input:focus, select:focus, textarea:focus {
       border-color: #3b82f6;
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
     }
 
     input:disabled, input[readonly] {
@@ -115,15 +87,23 @@
 
     /* ================= SMALL SEPARATE CASHIER LOGIN WINDOW ================= */
     .login-backdrop {
+      display: table;
+      width: 100%;
+      height: 100%;
       min-height: 100vh;
       background: #eef2f7;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    }
+
+    .login-center-cell {
+      display: table-cell;
+      vertical-align: middle;
+      text-align: center;
       padding: 16px;
     }
 
     .login-window {
+      display: inline-block;
+      text-align: left;
       width: 100%;
       max-width: 360px;
       background: #ffffff;
@@ -135,27 +115,20 @@
 
     .login-titlebar {
       height: 36px;
+      line-height: 36px;
       padding: 0 12px;
       background: #ffffff;
       border-bottom: 1px solid #f1f5f9;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       font-size: 13px;
       color: #1f2937;
-    }
-
-    .login-title-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
       font-weight: 500;
     }
 
     .login-title-icon {
       width: 18px;
       height: 18px;
-      object-fit: contain;
+      vertical-align: middle;
+      margin-right: 6px;
     }
 
     .login-body {
@@ -196,25 +169,19 @@
     /* ================= MAIN DENOMINATION UI ================= */
     .deno-shell {
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
       background: #ffffff;
+      padding-bottom: 86px;
+      position: relative;
     }
 
     .deno-topbar {
       padding: 12px 18px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
+      overflow: hidden;
     }
 
     .welcome-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      float: left;
+      padding-top: 4px;
     }
 
     .online-dot {
@@ -223,87 +190,126 @@
       border-radius: 50%;
       background: #10b981;
       display: inline-block;
+      margin-right: 6px;
+      vertical-align: middle;
     }
 
     .welcome-label {
       font-size: 17px;
       font-weight: 700;
       color: #111827;
+      vertical-align: middle;
+      margin-right: 8px;
     }
 
     .status-chip {
+      display: inline-block;
       font-size: 11px;
       font-weight: 600;
       padding: 3px 9px;
-      border-radius: 999px;
+      border-radius: 12px;
       background: #f3f4f6;
       color: #4b5563;
+      vertical-align: middle;
+      margin-right: 6px;
     }
     .status-chip.locked { background: #fef3c7; color: #92400e; }
     .status-chip.unlocked { background: #dcfce7; color: #166534; }
 
     .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      float: right;
+    }
+    .top-actions .btn {
+      margin-left: 6px;
     }
 
     .deno-workspace {
-      flex: 1;
-      padding: 10px 18px 20px;
+      padding: 10px 10px 20px;
     }
 
     .deno-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+      border-spacing: 14px 0;
     }
+
+    .deno-col {
+      display: table-cell;
+      width: 50%;
+      vertical-align: top;
+    }
+
     @media (max-width: 860px) {
-      .deno-grid { grid-template-columns: 1fr; }
+      .welcome-wrap, .top-actions { float: none; margin-bottom: 8px; }
+      .deno-grid, .deno-col { display: block; width: 100%; }
+      .deno-col { margin-bottom: 20px; }
     }
 
     .col-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      display: table;
       margin-bottom: 12px;
+    }
+
+    .col-icon-cell {
+      display: table-cell;
+      vertical-align: middle;
+      padding-right: 10px;
     }
 
     .col-icon {
       width: 36px;
       height: 36px;
+      line-height: 36px;
+      text-align: center;
       border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       font-size: 17px;
     }
     .col-icon.notes { background: #e9d8fd; color: #4c1d95; }
     .col-icon.coins { background: #fef3c7; color: #92400e; }
 
+    .col-text-cell {
+      display: table-cell;
+      vertical-align: middle;
+    }
+
     .col-title { margin: 0; font-size: 17px; font-weight: 700; color: #1f2937; }
     .col-sub { margin: 1px 0 0; font-size: 12px; color: #6b7280; }
 
     .denom-row {
-      display: grid;
-      grid-template-columns: 56px 1fr 140px;
-      gap: 10px;
-      align-items: center;
+      display: table;
+      width: 100%;
       margin-bottom: 10px;
+    }
+
+    .denom-badge-cell {
+      display: table-cell;
+      width: 56px;
+      vertical-align: middle;
+    }
+
+    .denom-input-cell {
+      display: table-cell;
+      padding: 0 10px;
+      vertical-align: middle;
+    }
+
+    .denom-sub-cell {
+      display: table-cell;
+      width: 140px;
+      vertical-align: middle;
     }
 
     .denom-badge {
       height: 34px;
+      line-height: 34px;
+      text-align: center;
       border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       font-size: 12px;
       font-weight: 700;
     }
-    .denom-badge.note { background: var(--note-bg); color: var(--note-text); }
-    .denom-badge.coin { background: var(--coin-bg); color: var(--coin-text); }
+    .denom-badge.note { background: #efe9fe; color: #5b21b6; }
+    .denom-badge.coin { background: #e0e7ff; color: #3730a3; }
 
     .qty-input {
       height: 34px;
@@ -315,22 +321,25 @@
 
     .subtotal-pill {
       height: 34px;
+      line-height: 34px;
+      text-align: center;
       border-radius: 6px;
-      background: var(--pill-green-bg);
-      color: var(--pill-green-text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: #dcfce7;
+      color: #14532d;
       font-size: 13px;
       font-weight: 700;
     }
 
     .opn-amt-row {
-      display: grid;
-      grid-template-columns: 56px 1fr;
-      gap: 10px;
-      align-items: center;
+      display: table;
+      width: 100%;
       margin-top: 10px;
+    }
+
+    .opn-input-cell {
+      display: table-cell;
+      padding-left: 10px;
+      vertical-align: middle;
     }
 
     .opn-amt-input {
@@ -340,33 +349,29 @@
       padding: 6px 12px !important;
       font-size: 13px !important;
     }
-    .opn-amt-input:focus {
-      border-color: #ea580c !important;
-      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.18) !important;
-    }
 
     /* Footer */
     .deno-footer {
-      padding: 14px 20px 18px;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px 20px 14px;
       border-top: 1px solid #f1f5f9;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
       background: #ffffff;
+      overflow: hidden;
     }
 
     .totals-row {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      flex-wrap: wrap;
-      gap: 20px;
-      max-width: 780px;
+      float: left;
+      width: 72%;
     }
 
+    .total-block {
+      display: inline-block;
+      width: 31%;
+      vertical-align: middle;
+    }
     .total-block .lbl {
       font-size: 12px;
       font-weight: 600;
@@ -382,31 +387,47 @@
     .val-grand { color: #166534; font-size: 20px !important; }
 
     .footer-btns {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      float: right;
+      padding-top: 2px;
+    }
+    .footer-btns .btn {
+      margin-left: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .deno-footer { position: static; }
+      .deno-shell { padding-bottom: 0; }
+      .totals-row, .footer-btns { float: none; width: 100%; margin-bottom: 10px; }
     }
 
     /* ================= MODALS ================= */
     .modal-backdrop {
       position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.48);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.5);
       z-index: 200;
+      display: table;
+      width: 100%;
+      height: 100%;
+    }
+
+    .modal-center-cell {
+      display: table-cell;
+      vertical-align: middle;
+      text-align: center;
+      padding: 16px;
     }
 
     .modal-card {
+      display: inline-block;
+      text-align: left;
       width: 100%;
       max-width: 440px;
       background: #ffffff;
       border-radius: 10px;
       padding: 22px 24px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-      max-height: 92vh;
+      max-height: 90vh;
       overflow-y: auto;
     }
 
@@ -415,12 +436,11 @@
     }
 
     .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      overflow: hidden;
       margin-bottom: 14px;
     }
-    .modal-head h3 { margin: 0; font-size: 17px; }
+    .modal-head h3 { margin: 0; font-size: 17px; float: left; padding-top: 3px; }
+    .modal-head button { float: right; }
 
     .cfg-group { margin-bottom: 12px; }
     .cfg-group label {
@@ -436,18 +456,16 @@
     }
 
     .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
+      text-align: right;
       margin-top: 16px;
     }
+    .modal-footer .btn { margin-left: 6px; }
 
     .settings-save-wrap {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
+      text-align: center;
       margin-top: 18px;
     }
+    .settings-save-wrap .btn { margin: 0 5px; }
     .settings-save-btn {
       min-width: 180px;
       padding: 10px 24px;
@@ -506,7 +524,7 @@
 
     .rcpt-table thead th {
       background: #cccccc;
-      color: #000;
+      color: #000000;
       font-weight: 700;
       padding: 4px 6px;
       text-align: center;
@@ -556,7 +574,7 @@
     }
 
     .rcpt-cat-dash {
-      border-bottom: 1px dashed #000;
+      border-bottom: 1px dashed #000000;
       display: block;
       width: 100%;
       height: 1px;
@@ -577,13 +595,14 @@
     }
 
     .rcpt-signs {
-      display: flex;
-      justify-content: space-between;
+      overflow: hidden;
       margin-top: 38px;
       margin-bottom: 18px;
       padding: 0 4px;
       font-size: 12px;
     }
+    .rcpt-sign-left { float: left; }
+    .rcpt-sign-right { float: right; }
 
     .rcpt-stats {
       text-align: center;
@@ -594,7 +613,7 @@
 
     .rcpt-divider {
       border: none;
-      border-top: 1px dashed #000;
+      border-top: 1px dashed #000000;
       margin: 10px 0 8px;
     }
 
@@ -614,8 +633,11 @@
       #receiptModal {
         position: static;
         background: none;
-        padding: 0;
         display: block !important;
+      }
+      #receiptModal .modal-center-cell {
+        display: block;
+        padding: 0;
       }
       #receiptModal .modal-card {
         box-shadow: none;
@@ -635,68 +657,68 @@
 
   <!-- ================= SMALL SEPARATE CASHIER LOGIN WINDOW ================= -->
   <div id="loginView" class="login-backdrop hidden">
-    <div class="login-window">
-      <div class="login-titlebar">
-        <div class="login-title-left">
+    <div class="login-center-cell">
+      <div class="login-window">
+        <div class="login-titlebar">
           <img src="/grand-logo.ico" alt="" class="login-title-icon" onerror="this.style.display='none'" />
           <span>Cashier Login</span>
         </div>
-      </div>
-      <div class="login-body">
-        <form id="loginForm" onsubmit="handleLogin(event)">
-          <div class="login-field">
-            <label for="loginCashierId">Cashier Id</label>
-            <input id="loginCashierId" type="text" autocomplete="off" required />
-          </div>
-          <div class="login-field">
-            <label for="loginPassword">Password</label>
-            <input id="loginPassword" type="password" />
-          </div>
-          <div id="loginError" class="login-error"></div>
-          <button type="submit" id="loginBtn" class="btn btn-login" style="width: 100%;">Login</button>
-        </form>
-        <div class="login-version" id="loginVersionText">Version: Web</div>
+        <div class="login-body">
+          <form id="loginForm" onsubmit="return handleLogin(event);">
+            <div class="login-field">
+              <label for="loginCashierId">Cashier Id</label>
+              <input id="loginCashierId" type="text" autocomplete="off" required />
+            </div>
+            <div class="login-field">
+              <label for="loginPassword">Password</label>
+              <input id="loginPassword" type="password" />
+            </div>
+            <div id="loginError" class="login-error"></div>
+            <button type="submit" id="loginBtn" class="btn btn-login">Login</button>
+          </form>
+          <div class="login-version" id="loginVersionText">Version: Web</div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- ================= MAIN DENOMINATION SCREEN ================= -->
   <div id="mainView" class="deno-shell hidden">
-    <header class="deno-topbar">
+    <div class="deno-topbar">
       <div class="welcome-wrap">
         <span class="online-dot"></span>
         <span class="welcome-label" id="welcomeText">Welcome!</span>
         <span class="status-chip" id="headerStoreBadge">Loc: -- | POS: --</span>
-        <span class="status-chip locked hidden" id="lockBadge">🔒 Locked</span>
-        <span class="status-chip unlocked hidden" id="unlockBadge">🔓 Unlocked for Edit</span>
+        <span class="status-chip locked hidden" id="lockBadge">Locked</span>
+        <span class="status-chip unlocked hidden" id="unlockBadge">Unlocked for Edit</span>
       </div>
 
       <div class="top-actions">
-        <button id="unlockBtn" class="btn btn-amber hidden" type="button" onclick="openUnlockModal()">🔓 Unlock</button>
-        <button class="btn btn-support" type="button" onclick="openSupportModal()">Support ✉</button>
-        <button class="btn btn-logout" type="button" onclick="handleLogout()">Logout ⇥</button>
+        <button id="unlockBtn" class="btn btn-amber hidden" type="button" onclick="openUnlockModal()">Unlock</button>
+        <button class="btn btn-support" type="button" onclick="openSupportModal()">Support</button>
+        <button class="btn btn-logout" type="button" onclick="handleLogout()">Logout</button>
       </div>
-    </header>
+    </div>
 
-    <main class="deno-workspace">
+    <div class="deno-workspace">
       <div class="deno-grid">
         <!-- Notes Column -->
-        <section>
+        <div class="deno-col">
           <div class="col-header">
-            <div class="col-icon notes">💵</div>
-            <div>
+            <div class="col-icon-cell"><div class="col-icon notes">$</div></div>
+            <div class="col-text-cell">
               <h3 class="col-title">Notes</h3>
               <p class="col-sub">Enter note quantities</p>
             </div>
           </div>
           <div id="notesContainer"></div>
-        </section>
+        </div>
 
         <!-- Coins Column -->
-        <section>
+        <div class="deno-col">
           <div class="col-header">
-            <div class="col-icon coins">🪙</div>
-            <div>
+            <div class="col-icon-cell"><div class="col-icon coins">C</div></div>
+            <div class="col-text-cell">
               <h3 class="col-title">Coins</h3>
               <p class="col-sub">Enter coin quantities</p>
             </div>
@@ -704,14 +726,16 @@
           <div id="coinsContainer"></div>
 
           <div class="opn-amt-row">
-            <div class="denom-badge coin">Opn Amt</div>
-            <input id="openingAmountInput" type="number" step="0.001" min="0" class="opn-amt-input" value="0" />
+            <div class="denom-badge-cell"><div class="denom-badge coin">Opn Amt</div></div>
+            <div class="opn-input-cell">
+              <input id="openingAmountInput" type="number" step="0.001" min="0" class="opn-amt-input" value="0" />
+            </div>
           </div>
-        </section>
+        </div>
       </div>
-    </main>
+    </div>
 
-    <footer class="deno-footer">
+    <div class="deno-footer">
       <div class="totals-row">
         <div class="total-block">
           <div class="lbl lbl-notes">Notes Total</div>
@@ -731,128 +755,136 @@
         <button id="clearBtn" class="btn btn-clear" type="button" onclick="clearAll()">Clear All</button>
         <button id="printBtn" class="btn btn-print" type="button" onclick="uploadAndPrint()">Print</button>
       </div>
-    </footer>
+    </div>
   </div>
 
   <!-- ================= CONFIGURATION MODAL ================= -->
   <div id="settingsModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3>Configuration</h3>
-        <button id="settingsCloseBtn" class="btn btn-outline" type="button" style="padding: 4px 10px;" onclick="closeSettingsModal()">✕</button>
+    <div class="modal-center-cell">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Configuration</h3>
+          <button id="settingsCloseBtn" class="btn btn-outline" type="button" style="padding: 4px 10px;" onclick="closeSettingsModal()">X</button>
+        </div>
+        <form onsubmit="return saveSettings(event);">
+          <div class="cfg-group">
+            <label>Currency</label>
+            <input type="text" value="KWD" readonly disabled />
+          </div>
+          <div class="cfg-group">
+            <label>Device IP</label>
+            <input id="cfgDevIp" type="text" readonly disabled />
+          </div>
+          <div class="cfg-group">
+            <label>Location Code</label>
+            <input id="cfgLocCode" type="text" placeholder="e.g. 804" required />
+          </div>
+          <div class="cfg-group">
+            <label>Location Name</label>
+            <input id="cfgLocName" type="text" placeholder="e.g. JLEEB-2" />
+          </div>
+          <div class="cfg-group">
+            <label>POS Number</label>
+            <input id="cfgPosNumber" type="text" placeholder="e.g. 1" required />
+          </div>
+          <div class="cfg-group">
+            <label>Opening Amount</label>
+            <input id="cfgOpeningAmount" type="number" step="0.001" min="0" placeholder="e.g. 110" />
+          </div>
+          <div class="settings-save-wrap">
+            <button id="settingsCancelBtn" type="button" class="btn btn-outline" onclick="closeSettingsModal()">Cancel</button>
+            <button type="submit" class="btn btn-indigo settings-save-btn">Save</button>
+          </div>
+        </form>
       </div>
-      <form onsubmit="saveSettings(event)">
-        <div class="cfg-group">
-          <label>Currency</label>
-          <input type="text" value="KWD" readonly disabled />
-        </div>
-        <div class="cfg-group">
-          <label>Device IP</label>
-          <input id="cfgDevIp" type="text" readonly disabled />
-        </div>
-        <div class="cfg-group">
-          <label>Location Code</label>
-          <input id="cfgLocCode" type="text" placeholder="e.g. 804" required />
-        </div>
-        <div class="cfg-group">
-          <label>Location Name</label>
-          <input id="cfgLocName" type="text" placeholder="e.g. JLEEB-2" />
-        </div>
-        <div class="cfg-group">
-          <label>POS Number</label>
-          <input id="cfgPosNumber" type="text" placeholder="e.g. 1" required />
-        </div>
-        <div class="cfg-group">
-          <label>Opening Amount</label>
-          <input id="cfgOpeningAmount" type="number" step="0.001" min="0" placeholder="e.g. 110" />
-        </div>
-        <div class="settings-save-wrap">
-          <button id="settingsCancelBtn" type="button" class="btn btn-outline" onclick="closeSettingsModal()">Cancel</button>
-          <button type="submit" class="btn btn-indigo settings-save-btn">Save</button>
-        </div>
-      </form>
     </div>
   </div>
 
   <!-- ================= VOID / SUPERVISOR UNLOCK MODAL ================= -->
   <div id="unlockModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3>Void / Supervisor Unlock</h3>
-        <button class="btn btn-outline" type="button" style="padding: 4px 10px;" onclick="closeUnlockModal()">✕</button>
+    <div class="modal-center-cell">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Void / Supervisor Unlock</h3>
+          <button class="btn btn-outline" type="button" style="padding: 4px 10px;" onclick="closeUnlockModal()">X</button>
+        </div>
+        <p style="font-size: 13px; color: #6b7280; margin-top: 0;">
+          Enter Void or Supervisor ID to unlock and edit today's denomination.
+        </p>
+        <form onsubmit="return handleUnlock(event);">
+          <div class="cfg-group">
+            <label>Void / Supervisor ID</label>
+            <input id="unlockUserId" type="text" autocomplete="off" required />
+          </div>
+          <div class="cfg-group">
+            <label>Password</label>
+            <input id="unlockPassword" type="password" />
+          </div>
+          <div id="unlockError" class="login-error"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closeUnlockModal()">Cancel</button>
+            <button type="submit" id="unlockSubmitBtn" class="btn btn-amber">Unlock</button>
+          </div>
+        </form>
       </div>
-      <p style="font-size: 13px; color: var(--muted); margin-top: 0;">
-        Enter Void or Supervisor ID to unlock and edit today's denomination.
-      </p>
-      <form onsubmit="handleUnlock(event)">
-        <div class="cfg-group">
-          <label>Void / Supervisor ID</label>
-          <input id="unlockUserId" type="text" autocomplete="off" required />
-        </div>
-        <div class="cfg-group">
-          <label>Password</label>
-          <input id="unlockPassword" type="password" />
-        </div>
-        <div id="unlockError" class="login-error"></div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline" onclick="closeUnlockModal()">Cancel</button>
-          <button type="submit" id="unlockSubmitBtn" class="btn btn-amber">Unlock</button>
-        </div>
-      </form>
     </div>
   </div>
 
   <!-- ================= SUPPORT MODAL ================= -->
   <div id="supportModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3>Support</h3>
-        <button class="btn btn-outline" type="button" style="padding: 4px 10px;" onclick="closeSupportModal()">✕</button>
+    <div class="modal-center-cell">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Support</h3>
+          <button class="btn btn-outline" type="button" style="padding: 4px 10px;" onclick="closeSupportModal()">X</button>
+        </div>
+        <form onsubmit="return submitSupport(event);">
+          <div class="cfg-group">
+            <label>Type</label>
+            <select id="supportType">
+              <option value="Denomination Issue">Denomination Issue</option>
+              <option value="Login Issue">Login Issue</option>
+              <option value="Printer Issue">Printer Issue</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="cfg-group">
+            <label>Message</label>
+            <textarea id="supportMessage" rows="4" required placeholder="Describe the issue..."></textarea>
+          </div>
+          <div id="supportStatus" class="login-error"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closeSupportModal()">Close</button>
+            <button type="submit" class="btn btn-support">Send</button>
+          </div>
+        </form>
       </div>
-      <form onsubmit="submitSupport(event)">
-        <div class="cfg-group">
-          <label>Type</label>
-          <select id="supportType">
-            <option value="Denomination Issue">Denomination Issue</option>
-            <option value="Login Issue">Login Issue</option>
-            <option value="Printer Issue">Printer Issue</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-        <div class="cfg-group">
-          <label>Message</label>
-          <textarea id="supportMessage" rows="4" required placeholder="Describe the issue..."></textarea>
-        </div>
-        <div id="supportStatus" class="login-error"></div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline" onclick="closeSupportModal()">Close</button>
-          <button type="submit" class="btn btn-support">Send</button>
-        </div>
-      </form>
     </div>
   </div>
 
   <!-- ================= PRINT RECEIPT MODAL ================= -->
   <div id="receiptModal" class="modal-backdrop hidden">
-    <div class="modal-card receipt-card">
-      <div class="modal-head no-print">
-        <h3>Denomination Print</h3>
-        <button class="btn btn-outline" type="button" style="padding: 4px 10px;" onclick="closeReceiptModal()">✕</button>
-      </div>
-      <div id="receiptContent" class="receipt-paper"></div>
-      <div class="modal-footer no-print">
-        <button type="button" class="btn btn-outline" onclick="closeReceiptModal()">Close</button>
-        <button type="button" class="btn btn-print" onclick="window.print()">Print Receipt</button>
+    <div class="modal-center-cell">
+      <div class="modal-card receipt-card">
+        <div class="modal-head no-print">
+          <h3>Denomination Print</h3>
+          <button class="btn btn-outline" type="button" style="padding: 4px 10px;" onclick="closeReceiptModal()">X</button>
+        </div>
+        <div id="receiptContent" class="receipt-paper"></div>
+        <div class="modal-footer no-print">
+          <button type="button" class="btn btn-outline" onclick="closeReceiptModal()">Close</button>
+          <button type="button" class="btn btn-print" onclick="window.print()">Print Receipt</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const SETTINGS_KEY = "kwt_deno_settings";
-    const SESSION_KEY = "kwt_deno_session";
-    const SERVER_INJECTED_IP = "__CLIENT_IP__";
+    var SETTINGS_KEY = "kwt_deno_settings";
+    var SESSION_KEY = "kwt_deno_session";
+    var SERVER_INJECTED_IP = "__CLIENT_IP__";
 
-    const NOTES = [
+    var NOTES = [
       { label: "20",   printLabel: "20.000", apiKey: "20",   dbKey: "KD_20",    fils: 20000, decimals: 0 },
       { label: "10",   printLabel: "10.000", apiKey: "10",   dbKey: "KD_10",    fils: 10000, decimals: 0 },
       { label: "5",    printLabel: "5.000",  apiKey: "5",    dbKey: "KD_5",     fils: 5000,  decimals: 0 },
@@ -861,7 +893,7 @@
       { label: "0.25", printLabel: "0.250",  apiKey: "0.25", dbKey: "FILS_250", fils: 250,   decimals: 2 }
     ];
 
-    const COINS = [
+    var COINS = [
       { label: "0.100", printLabel: "0.100", apiKey: "0.1",   dbKey: "FILS_100", fils: 100, decimals: 1 },
       { label: "0.050", printLabel: "0.050", apiKey: "0.05",  dbKey: "FILS_050", fils: 50,  decimals: 2 },
       { label: "0.020", printLabel: "0.020", apiKey: "0.02",  dbKey: "FILS_020", fils: 20,  decimals: 2 },
@@ -869,7 +901,7 @@
       { label: "0.005", printLabel: "0.005", apiKey: "0.005", dbKey: "FILS_005", fils: 5,   decimals: 3 }
     ];
 
-    let state = {
+    var state = {
       settings: null,
       session: null,
       isLocked: false,
@@ -880,73 +912,114 @@
       detectedIp: ""
     };
 
+    // ================= ES5 HELPERS =================
+    function trimStr(s) {
+      return String(s === undefined || s === null ? "" : s).replace(/^\s+|\s+$/g, "");
+    }
+
+    function pad2(n) {
+      var s = String(n);
+      return s.length < 2 ? "0" + s : s;
+    }
+
+    function valOr(v, fallback) {
+      return (v !== undefined && v !== null) ? v : fallback;
+    }
+
+    function setVisible(el, show) {
+      if (!el) return;
+      if (show) el.classList.remove("hidden");
+      else el.classList.add("hidden");
+    }
+
+    function ajax(method, url, body, callback) {
+      var xhr = new XMLHttpRequest();
+      var finalUrl = url;
+      if (method.toUpperCase() === "GET") {
+        finalUrl += (url.indexOf("?") !== -1 ? "&" : "?") + "_t=" + (new Date().getTime());
+      }
+      xhr.open(method, finalUrl, true);
+      if (body !== null && body !== undefined) {
+        xhr.setRequestHeader("Content-Type", "application/json");
+      }
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+          var parsed = null;
+          try {
+            parsed = JSON.parse(xhr.responseText);
+          } catch (e) {
+            parsed = null;
+          }
+          callback(xhr.status >= 200 && xhr.status < 300, xhr.status, parsed, xhr.responseText);
+        }
+      };
+      xhr.onerror = function () {
+        callback(false, 0, null, "Network error");
+      };
+      xhr.send(body !== null && body !== undefined ? JSON.stringify(body) : null);
+    }
+
     // ================= INITIALIZATION =================
-    document.addEventListener("DOMContentLoaded", async () => {
+    document.addEventListener("DOMContentLoaded", function () {
       buildDenominationRows();
       loadLocalState();
 
-      if (SERVER_INJECTED_IP && !SERVER_INJECTED_IP.includes("__CLIENT_IP__")) {
+      if (SERVER_INJECTED_IP && SERVER_INJECTED_IP.indexOf("__CLIENT_IP__") === -1) {
         state.detectedIp = SERVER_INJECTED_IP;
       }
 
-      await Promise.all([fetchNetworkIp(), fetchAppVersion()]);
-      renderView();
+      fetchNetworkIp(function () {
+        fetchAppVersion();
+        renderView();
+      });
     });
 
     function loadLocalState() {
       try {
         state.settings = JSON.parse(localStorage.getItem(SETTINGS_KEY));
-      } catch { state.settings = null; }
+      } catch (e) {
+        state.settings = null;
+      }
       try {
         state.session = JSON.parse(localStorage.getItem(SESSION_KEY));
-      } catch { state.session = null; }
+      } catch (e) {
+        state.session = null;
+      }
     }
 
-    async function fetchNetworkIp() {
-      try {
-        const res = await fetch("/api/client-ip");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.ip) state.detectedIp = data.ip;
+    function fetchNetworkIp(done) {
+      ajax("GET", "/api/client-ip", null, function (ok, status, data) {
+        if (ok && data && data.ip) {
+          state.detectedIp = data.ip;
         }
-      } catch {
-        // Keep SERVER_INJECTED_IP if already set
-      }
-
-      if (!state.detectedIp || state.detectedIp === "UNKNOWN") {
-        const savedIp = state.settings?.devIp;
-        state.detectedIp = (savedIp && savedIp !== "UNKNOWN") ? savedIp : (window.location.hostname || "127.0.0.1");
-      }
-
-      if (state.settings) {
-        state.settings.devIp = state.detectedIp;
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
-      }
-
-      const cfgDevIpEl = document.getElementById("cfgDevIp");
-      if (cfgDevIpEl) cfgDevIpEl.value = state.detectedIp;
+        if (!state.detectedIp || state.detectedIp === "UNKNOWN") {
+          var savedIp = state.settings && state.settings.devIp;
+          state.detectedIp = (savedIp && savedIp !== "UNKNOWN") ? savedIp : (window.location.hostname || "127.0.0.1");
+        }
+        if (state.settings) {
+          state.settings.devIp = state.detectedIp;
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+        }
+        var cfgDevIpEl = document.getElementById("cfgDevIp");
+        if (cfgDevIpEl) cfgDevIpEl.value = state.detectedIp;
+        if (done) done();
+      });
     }
 
-    async function fetchAppVersion() {
-      try {
-        const res = await fetch("/sys", { method: "POST" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.app_version) {
-            document.getElementById("loginVersionText").textContent = `Version: ${data.app_version}`;
-          }
+    function fetchAppVersion() {
+      ajax("POST", "/sys", {}, function (ok, status, data) {
+        if (ok && data && data.app_version) {
+          document.getElementById("loginVersionText").innerText = "Version: " + data.app_version;
         }
-      } catch {
-        // Ignore if Deno.application XML is unavailable
-      }
+      });
     }
 
     function renderView() {
-      const hasValidConfig = state.settings && state.settings.locCode && state.settings.posNumber;
+      var hasValidConfig = state.settings && state.settings.locCode && state.settings.posNumber;
 
       if (!hasValidConfig) {
-        document.getElementById("mainView").classList.add("hidden");
-        document.getElementById("loginView").classList.remove("hidden");
+        setVisible(document.getElementById("mainView"), false);
+        setVisible(document.getElementById("loginView"), true);
         openSettingsModal(true);
         return;
       }
@@ -954,200 +1027,227 @@
       updateStoreBadges();
 
       if (state.session && state.session.id) {
-        document.getElementById("loginView").classList.add("hidden");
-        document.getElementById("mainView").classList.remove("hidden");
-        document.getElementById("welcomeText").textContent = `Welcome, ${state.session.username || state.session.id}!`;
+        setVisible(document.getElementById("loginView"), false);
+        setVisible(document.getElementById("mainView"), true);
+        document.getElementById("welcomeText").innerText = "Welcome, " + (state.session.username || state.session.id) + "!";
         checkExistingHistory();
       } else {
-        document.getElementById("mainView").classList.add("hidden");
-        document.getElementById("loginView").classList.remove("hidden");
+        setVisible(document.getElementById("mainView"), false);
+        setVisible(document.getElementById("loginView"), true);
         document.getElementById("loginCashierId").focus();
       }
     }
 
     function updateStoreBadges() {
-      const s = state.settings || {};
-      const ip = state.detectedIp || (s.devIp !== "UNKNOWN" ? s.devIp : "") || "--";
-      const label = `${s.locName ? s.locName + " (" + s.locCode + ")" : "Loc: " + (s.locCode || "--")} | POS: ${s.posNumber || "--"} | IP: ${ip}`;
-      document.getElementById("headerStoreBadge").textContent = label;
+      var s = state.settings || {};
+      var ip = state.detectedIp || (s.devIp !== "UNKNOWN" ? s.devIp : "") || "--";
+      var locPart = s.locName ? (s.locName + " (" + s.locCode + ")") : ("Loc: " + (s.locCode || "--"));
+      document.getElementById("headerStoreBadge").innerText = locPart + " | POS: " + (s.posNumber || "--") + " | IP: " + ip;
     }
 
     // ================= DENOMINATION ROWS =================
     function buildDenominationRows() {
-      document.getElementById("notesContainer").innerHTML = NOTES.map(n => createRowHtml(n, "note")).join("");
-      document.getElementById("coinsContainer").innerHTML = COINS.map(c => createRowHtml(c, "coin")).join("");
+      var notesHtml = "";
+      var coinsHtml = "";
+      var i;
 
-      const allInputs = [...document.querySelectorAll(".qty-input"), document.getElementById("openingAmountInput")];
-      allInputs.forEach((inp, idx) => {
-        inp.addEventListener("focus", () => inp.select());
-        inp.addEventListener("input", () => {
-          if (inp.classList.contains("qty-input")) {
-            const val = parseInt(inp.value, 10);
-            if (isNaN(val) || val < 0) inp.value = 0;
-          }
-          recalculateTotals();
-        });
-        inp.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            if (allInputs[idx + 1]) allInputs[idx + 1].focus();
-          }
-        });
-      });
+      for (i = 0; i < NOTES.length; i++) {
+        notesHtml += createRowHtml(NOTES[i], "note");
+      }
+      for (i = 0; i < COINS.length; i++) {
+        coinsHtml += createRowHtml(COINS[i], "coin");
+      }
+
+      document.getElementById("notesContainer").innerHTML = notesHtml;
+      document.getElementById("coinsContainer").innerHTML = coinsHtml;
+
+      var qtyInputs = document.querySelectorAll(".qty-input");
+      var allInputs = [];
+      for (i = 0; i < qtyInputs.length; i++) {
+        allInputs.push(qtyInputs[i]);
+      }
+      allInputs.push(document.getElementById("openingAmountInput"));
+
+      for (i = 0; i < allInputs.length; i++) {
+        (function (inp, idx) {
+          inp.addEventListener("focus", function () { inp.select(); });
+          inp.addEventListener("input", function () {
+            if (inp.className.indexOf("qty-input") !== -1) {
+              var val = parseInt(inp.value, 10);
+              if (isNaN(val) || val < 0) inp.value = 0;
+            }
+            recalculateTotals();
+          });
+          inp.addEventListener("keydown", function (e) {
+            if (e.keyCode === 13 || e.key === "Enter") {
+              e.preventDefault();
+              if (allInputs[idx + 1]) allInputs[idx + 1].focus();
+            }
+          });
+        })(allInputs[i], i);
+      }
     }
 
     function createRowHtml(item, type) {
-      return `
-        <div class="denom-row">
-          <div class="denom-badge ${type}">${item.label}</div>
-          <input
-            type="number"
-            min="0"
-            step="1"
-            value="0"
-            class="qty-input"
-            data-type="${type}"
-            data-api="${item.apiKey}"
-            data-db="${item.dbKey}"
-            data-fils="${item.fils}"
-            data-decimals="${item.decimals}"
-          />
-          <div class="subtotal-pill" id="sub_${item.dbKey}">${(0).toFixed(item.decimals)}</div>
-        </div>
-      `;
+      return (
+        '<div class="denom-row">' +
+          '<div class="denom-badge-cell"><div class="denom-badge ' + type + '">' + item.label + '</div></div>' +
+          '<div class="denom-input-cell">' +
+            '<input type="number" min="0" step="1" value="0" class="qty-input" ' +
+              'data-type="' + type + '" ' +
+              'data-api="' + item.apiKey + '" ' +
+              'data-db="' + item.dbKey + '" ' +
+              'data-fils="' + item.fils + '" ' +
+              'data-decimals="' + item.decimals + '" />' +
+          '</div>' +
+          '<div class="denom-sub-cell">' +
+            '<div class="subtotal-pill" id="sub_' + item.dbKey + '">' + (0).toFixed(item.decimals) + '</div>' +
+          '</div>' +
+        '</div>'
+      );
     }
 
     function recalculateTotals() {
-      let notesFils = 0;
-      let coinsFils = 0;
+      var notesFils = 0;
+      var coinsFils = 0;
+      var inputs = document.querySelectorAll(".qty-input");
 
-      document.querySelectorAll(".qty-input").forEach(inp => {
-        const qty = Math.max(0, parseInt(inp.value || "0", 10) || 0);
-        const fils = parseInt(inp.dataset.fils, 10);
-        const decimals = parseInt(inp.dataset.decimals, 10);
-        const subFils = qty * fils;
+      for (var i = 0; i < inputs.length; i++) {
+        var inp = inputs[i];
+        var qty = parseInt(inp.value || "0", 10);
+        if (isNaN(qty) || qty < 0) qty = 0;
+        var fils = parseInt(inp.getAttribute("data-fils"), 10);
+        var decimals = parseInt(inp.getAttribute("data-decimals"), 10);
+        var dbKey = inp.getAttribute("data-db");
+        var type = inp.getAttribute("data-type");
+        var subFils = qty * fils;
 
-        document.getElementById(`sub_${inp.dataset.db}`).textContent = (subFils / 1000).toFixed(decimals);
-        if (inp.dataset.type === "note") notesFils += subFils;
+        document.getElementById("sub_" + dbKey).innerText = (subFils / 1000).toFixed(decimals);
+        if (type === "note") notesFils += subFils;
         else coinsFils += subFils;
-      });
+      }
 
-      const grandFils = notesFils + coinsFils;
-      document.getElementById("notesTotalDisplay").textContent = (notesFils / 1000).toFixed(3);
-      document.getElementById("coinsTotalDisplay").textContent = (coinsFils / 1000).toFixed(3);
-      document.getElementById("grandTotalDisplay").textContent = (grandFils / 1000).toFixed(3);
+      var grandFils = notesFils + coinsFils;
+      document.getElementById("notesTotalDisplay").innerText = (notesFils / 1000).toFixed(3);
+      document.getElementById("coinsTotalDisplay").innerText = (coinsFils / 1000).toFixed(3);
+      document.getElementById("grandTotalDisplay").innerText = (grandFils / 1000).toFixed(3);
     }
 
-    function setLockState(locked, unlockedInfoText = "") {
+    function setLockState(locked, unlockedInfoText) {
       state.isLocked = locked;
 
-      document.querySelectorAll(".qty-input").forEach(inp => inp.disabled = locked);
+      var inputs = document.querySelectorAll(".qty-input");
+      for (var i = 0; i < inputs.length; i++) {
+        inputs[i].disabled = locked;
+      }
       document.getElementById("openingAmountInput").disabled = locked;
       document.getElementById("clearBtn").disabled = locked;
       document.getElementById("printBtn").disabled = locked;
 
-      const lockBadge = document.getElementById("lockBadge");
-      const unlockBadge = document.getElementById("unlockBadge");
-      const unlockBtn = document.getElementById("unlockBtn");
+      var lockBadge = document.getElementById("lockBadge");
+      var unlockBadge = document.getElementById("unlockBadge");
+      var unlockBtn = document.getElementById("unlockBtn");
 
       if (locked) {
-        lockBadge.classList.remove("hidden");
-        unlockBtn.classList.remove("hidden");
-        unlockBadge.classList.add("hidden");
-        document.getElementById("printBtn").textContent = "🔒 Locked";
+        setVisible(lockBadge, true);
+        setVisible(unlockBtn, true);
+        setVisible(unlockBadge, false);
+        document.getElementById("printBtn").innerText = "Locked";
       } else {
-        lockBadge.classList.add("hidden");
-        unlockBtn.classList.add("hidden");
-        document.getElementById("printBtn").textContent = state.updatingRecordId ? "Update & Print" : "Print";
+        setVisible(lockBadge, false);
+        setVisible(unlockBtn, false);
+        document.getElementById("printBtn").innerText = state.updatingRecordId ? "Update & Print" : "Print";
         if (unlockedInfoText) {
-          unlockBadge.textContent = unlockedInfoText;
-          unlockBadge.classList.remove("hidden");
+          unlockBadge.innerText = unlockedInfoText;
+          setVisible(unlockBadge, true);
         } else {
-          unlockBadge.classList.add("hidden");
+          setVisible(unlockBadge, false);
         }
       }
     }
 
     function clearAll() {
       if (state.isLocked) return;
-      document.querySelectorAll(".qty-input").forEach(inp => inp.value = 0);
-      document.getElementById("openingAmountInput").value = state.settings?.openingAmount ?? 0;
+      var inputs = document.querySelectorAll(".qty-input");
+      for (var i = 0; i < inputs.length; i++) {
+        inputs[i].value = 0;
+      }
+      var defaultOpn = (state.settings && state.settings.openingAmount !== undefined) ? state.settings.openingAmount : 0;
+      document.getElementById("openingAmountInput").value = defaultOpn;
       recalculateTotals();
     }
 
     // ================= CONFIGURATION =================
-    async function openSettingsModal(mandatory = false) {
-      state.settingsMandatory = mandatory;
+    function openSettingsModal(mandatory) {
+      state.settingsMandatory = !!mandatory;
+      var populate = function () {
+        var s = state.settings || {};
+        document.getElementById("cfgDevIp").value = state.detectedIp;
+        document.getElementById("cfgLocCode").value = s.locCode || "";
+        document.getElementById("cfgLocName").value = s.locName || "";
+        document.getElementById("cfgPosNumber").value = s.posNumber || "";
+        document.getElementById("cfgOpeningAmount").value = valOr(s.openingAmount, "0");
+
+        setVisible(document.getElementById("settingsCloseBtn"), !state.settingsMandatory);
+        setVisible(document.getElementById("settingsCancelBtn"), !state.settingsMandatory);
+        setVisible(document.getElementById("settingsModal"), true);
+      };
+
       if (!state.detectedIp || state.detectedIp === "UNKNOWN") {
-        await fetchNetworkIp();
+        fetchNetworkIp(populate);
+      } else {
+        populate();
       }
-
-      const s = state.settings || {};
-      document.getElementById("cfgDevIp").value = state.detectedIp;
-      document.getElementById("cfgLocCode").value = s.locCode || "";
-      document.getElementById("cfgLocName").value = s.locName || "";
-      document.getElementById("cfgPosNumber").value = s.posNumber || "";
-      document.getElementById("cfgOpeningAmount").value = s.openingAmount ?? "0";
-
-      document.getElementById("settingsCloseBtn").classList.toggle("hidden", mandatory);
-      document.getElementById("settingsCancelBtn").classList.toggle("hidden", mandatory);
-      document.getElementById("settingsModal").classList.remove("hidden");
     }
 
     function closeSettingsModal() {
       if (state.settingsMandatory) return;
-      document.getElementById("settingsModal").classList.add("hidden");
+      setVisible(document.getElementById("settingsModal"), false);
       document.getElementById("loginCashierId").focus();
     }
 
     function saveSettings(e) {
-      e.preventDefault();
+      if (e && e.preventDefault) e.preventDefault();
       state.settings = {
-        devIp: state.detectedIp || document.getElementById("cfgDevIp").value.trim(),
-        locCode: document.getElementById("cfgLocCode").value.trim(),
-        locName: document.getElementById("cfgLocName").value.trim(),
-        posNumber: document.getElementById("cfgPosNumber").value.trim(),
-        openingAmount: document.getElementById("cfgOpeningAmount").value.trim() || "0"
+        devIp: state.detectedIp || trimStr(document.getElementById("cfgDevIp").value),
+        locCode: trimStr(document.getElementById("cfgLocCode").value),
+        locName: trimStr(document.getElementById("cfgLocName").value),
+        posNumber: trimStr(document.getElementById("cfgPosNumber").value),
+        openingAmount: trimStr(document.getElementById("cfgOpeningAmount").value) || "0"
       };
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
       state.settingsMandatory = false;
-      document.getElementById("settingsModal").classList.add("hidden");
+      setVisible(document.getElementById("settingsModal"), false);
       renderView();
+      return false;
     }
 
     // ================= LOGIN / LOGOUT =================
-    async function handleLogin(e) {
-      e.preventDefault();
-      const cashierId = document.getElementById("loginCashierId").value.trim();
-      const password = document.getElementById("loginPassword").value;
-      const errEl = document.getElementById("loginError");
-      const btn = document.getElementById("loginBtn");
+    function handleLogin(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      var cashierId = trimStr(document.getElementById("loginCashierId").value);
+      var password = document.getElementById("loginPassword").value;
+      var errEl = document.getElementById("loginError");
+      var btn = document.getElementById("loginBtn");
 
       if (cashierId === "con" && password === "con") {
         document.getElementById("loginCashierId").value = "";
         document.getElementById("loginPassword").value = "";
-        errEl.textContent = "";
+        errEl.innerText = "";
         openSettingsModal(false);
-        return;
+        return false;
       }
 
-      errEl.textContent = "";
+      errEl.innerText = "";
       btn.disabled = true;
-      btn.textContent = "Logging in...";
+      btn.innerText = "Logging in...";
 
-      try {
-        const res = await fetch("/cashier_login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            cashier_id: cashierId,
-            password: password
-          })
-        });
-        const data = await res.json();
+      ajax("POST", "/cashier_login", { cashier_id: cashierId, password: password }, function (ok, status, data, raw) {
+        btn.disabled = false;
+        btn.innerText = "Login";
 
-        if (!res.ok) {
-          errEl.textContent = data.message || "Invalid credentials";
+        if (!ok || !data) {
+          errEl.innerText = (data && data.message) ? data.message : "Invalid credentials";
           return;
         }
 
@@ -1155,12 +1255,9 @@
         localStorage.setItem(SESSION_KEY, JSON.stringify(state.session));
         document.getElementById("loginPassword").value = "";
         renderView();
-      } catch (err) {
-        errEl.textContent = "Network error: " + err.message;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Login";
-      }
+      });
+
+      return false;
     }
 
     function handleLogout() {
@@ -1175,70 +1272,77 @@
     }
 
     // ================= EXISTING DENOMINATION CHECK =================
-    async function checkExistingHistory() {
+    function checkExistingHistory() {
       state.updatingRecordId = null;
       state.authorizedBy = null;
       state.authorizedName = null;
 
-      try {
-        const params = new URLSearchParams({
-          LocCode: state.settings.locCode,
-          UserId: state.session.id
-        });
-        const res = await fetch(`/existing_history?${params.toString()}`);
-        const json = await res.json();
+      var url = "/existing_history?LocCode=" + encodeURIComponent(state.settings.locCode) +
+                "&UserId=" + encodeURIComponent(state.session.id);
 
-        if (json.data && json.data.length > 0) {
-          const rec = json.data[0];
+      ajax("GET", url, null, function (ok, status, json) {
+        var inputs = document.querySelectorAll(".qty-input");
+        var i;
+
+        if (ok && json && json.data && json.data.length > 0) {
+          var rec = json.data[0];
           state.updatingRecordId = rec.ID || rec.id || json.id;
 
-          document.querySelectorAll(".qty-input").forEach(inp => {
-            const dbKey = inp.dataset.db;
-            const val = rec[dbKey] ?? rec[dbKey.toLowerCase()] ?? 0;
-            inp.value = val ?? 0;
-          });
+          for (i = 0; i < inputs.length; i++) {
+            var dbKey = inputs[i].getAttribute("data-db");
+            var val = rec[dbKey];
+            if (val === undefined || val === null) val = rec[dbKey.toLowerCase()];
+            inputs[i].value = valOr(val, 0);
+          }
 
-          const opn = rec.OPENING_AMOUNT ?? rec.opening_amount ?? state.settings.openingAmount ?? 0;
-          document.getElementById("openingAmountInput").value = opn ?? 0;
+          var opn = rec.OPENING_AMOUNT;
+          if (opn === undefined || opn === null) opn = rec.opening_amount;
+          if (opn === undefined || opn === null) opn = state.settings.openingAmount;
+          document.getElementById("openingAmountInput").value = valOr(opn, 0);
+
           recalculateTotals();
           setLockState(true);
         } else {
-          document.querySelectorAll(".qty-input").forEach(inp => inp.value = 0);
-          document.getElementById("openingAmountInput").value = state.settings.openingAmount ?? 0;
+          for (i = 0; i < inputs.length; i++) {
+            inputs[i].value = 0;
+          }
+          document.getElementById("openingAmountInput").value = valOr(state.settings.openingAmount, 0);
           recalculateTotals();
           setLockState(false);
         }
-      } catch (err) {
-        console.error("Error checking existing history:", err);
-        setLockState(false);
-      }
+      });
     }
 
     // ================= UPLOAD & PRINT =================
-    async function uploadAndPrint() {
+    function uploadAndPrint() {
       if (state.isLocked) return;
 
-      const printBtn = document.getElementById("printBtn");
+      var printBtn = document.getElementById("printBtn");
       printBtn.disabled = true;
-      printBtn.textContent = "Saving...";
+      printBtn.innerText = "Saving...";
 
-      const coins = [];
-      const notes = [];
-      document.querySelectorAll(".qty-input").forEach(inp => {
-        const item = {
-          denomination: inp.dataset.api,
-          quantity: parseInt(inp.value || "0", 10) || 0
+      var coins = [];
+      var notes = [];
+      var inputs = document.querySelectorAll(".qty-input");
+
+      for (var i = 0; i < inputs.length; i++) {
+        var inp = inputs[i];
+        var qty = parseInt(inp.value || "0", 10);
+        if (isNaN(qty) || qty < 0) qty = 0;
+        var item = {
+          denomination: inp.getAttribute("data-api"),
+          quantity: qty
         };
-        if (inp.dataset.type === "coin") coins.push(item);
+        if (inp.getAttribute("data-type") === "coin") coins.push(item);
         else notes.push(item);
-      });
+      }
 
-      const payload = {
-        coins,
-        notes,
-        coinTotal: document.getElementById("coinsTotalDisplay").textContent,
-        noteTotal: document.getElementById("notesTotalDisplay").textContent,
-        grandTotal: document.getElementById("grandTotalDisplay").textContent,
+      var payload = {
+        coins: coins,
+        notes: notes,
+        coinTotal: document.getElementById("coinsTotalDisplay").innerText,
+        noteTotal: document.getElementById("notesTotalDisplay").innerText,
+        grandTotal: document.getElementById("grandTotalDisplay").innerText,
         posNumber: state.settings.posNumber,
         locCode: state.settings.locCode,
         userId: state.session.id,
@@ -1252,16 +1356,9 @@
         payload.authorizedBy = state.authorizedBy;
       }
 
-      try {
-        const res = await fetch("/api/denominations", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-
-        if (!res.ok) {
-          alert("Error saving denomination: " + (data.error || "Unknown error"));
+      ajax("POST", "/api/denominations", payload, function (ok, status, data) {
+        if (!ok || !data) {
+          alert("Error saving denomination: " + ((data && data.error) ? data.error : "Network/Server error"));
           setLockState(false);
           return;
         }
@@ -1273,301 +1370,262 @@
         // Lock screen and Print button immediately after upload
         setLockState(true);
 
-        await loadAndShowReceipt(data.id);
-      } catch (err) {
-        alert("Network error: " + err.message);
-        setLockState(false);
-      }
+        loadAndShowReceipt(data.id);
+      });
     }
 
-    async function loadAndShowReceipt(recordId) {
-      try {
-        const params = new URLSearchParams({
-          Id: recordId,
-          LocCode: state.settings.locCode,
-          UserId: state.session.id
-        });
-        const res = await fetch(`/api/denominations?${params.toString()}`);
-        const report = await res.json();
-        renderReceipt(report);
-        document.getElementById("receiptModal").classList.remove("hidden");
-        setTimeout(() => window.print(), 250);
-      } catch (err) {
-        console.error("Failed to fetch receipt:", err);
-      }
+    function loadAndShowReceipt(recordId) {
+      var url = "/api/denominations?Id=" + encodeURIComponent(recordId) +
+                "&LocCode=" + encodeURIComponent(state.settings.locCode) +
+                "&UserId=" + encodeURIComponent(state.session.id);
+
+      ajax("GET", url, null, function (ok, status, report) {
+        if (ok && report) {
+          renderReceipt(report);
+          setVisible(document.getElementById("receiptModal"), true);
+          setTimeout(function () { window.print(); }, 250);
+        }
+      });
     }
 
     // ================= RECEIPT FORMATTING HELPERS =================
     function escapeHtml(val) {
-      return String(val ?? "").replace(/[&<>"']/g, ch => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
-      }[ch]));
+      return String(val === undefined || val === null ? "" : val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function formatDateShort(dateObj) {
-      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      const dd = String(dateObj.getDate()).padStart(2, "0");
-      const mmm = months[dateObj.getMonth()];
-      const yy = String(dateObj.getFullYear()).slice(-2);
-      return `${dd}-${mmm}-${yy}`;
+      var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return pad2(dateObj.getDate()) + "-" + months[dateObj.getMonth()] + "-" + String(dateObj.getFullYear()).slice(-2);
     }
 
     function formatGeneratedTimestamp(dateObj) {
-      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      const dd = String(dateObj.getDate()).padStart(2, "0");
-      const mmm = months[dateObj.getMonth()];
-      const yyyy = dateObj.getFullYear();
-      const hh = String(dateObj.getHours()).padStart(2, "0");
-      const mm = String(dateObj.getMinutes()).padStart(2, "0");
-      return `${dd}-${mmm}-${yyyy} ${hh}:${mm}`;
+      var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return pad2(dateObj.getDate()) + "-" + months[dateObj.getMonth()] + "-" + dateObj.getFullYear() + " " +
+             pad2(dateObj.getHours()) + ":" + pad2(dateObj.getMinutes());
     }
 
-    // Converts Oracle '06-DEC-26 14:15:30' -> '06-Dec-2026 02:15 PM'
     function formatOracleTo12Hr(str) {
       if (!str || str === "N/A") return "N/A";
-      const m = str.match(/^(\d{2})-([A-Za-z]{3})-(\d{2,4})\s+(\d{2}):(\d{2})(?::\d{2})?$/);
+      var m = String(str).match(/^(\d{2})-([A-Za-z]{3})-(\d{2,4})\s+(\d{2}):(\d{2})(?::\d{2})?$/);
       if (!m) return str;
-      const day = m[1];
-      const mon = m[2].charAt(0).toUpperCase() + m[2].slice(1).toLowerCase();
-      const yr = m[3].length === 2 ? `20${m[3]}` : m[3];
-      let hr = parseInt(m[4], 10);
-      const min = m[5];
-      const ampm = hr >= 12 ? "PM" : "AM";
-      hr = hr % 12 || 12;
-      return `${day}-${mon}-${yr} ${String(hr).padStart(2, "0")}:${min} ${ampm}`;
+      var day = m[1];
+      var mon = m[2].charAt(0).toUpperCase() + m[2].slice(1).toLowerCase();
+      var yr = m[3].length === 2 ? ("20" + m[3]) : m[3];
+      var hr = parseInt(m[4], 10);
+      var min = m[5];
+      var ampm = hr >= 12 ? "PM" : "AM";
+      hr = hr % 12;
+      if (hr === 0) hr = 12;
+      return day + "-" + mon + "-" + yr + " " + pad2(hr) + ":" + min + " " + ampm;
+    }
+
+    function buildDenomRowsHtml(list, row) {
+      var html = "";
+      for (var i = 0; i < list.length; i++) {
+        var d = list[i];
+        var qty = Number(valOr(row[d.dbKey.toLowerCase()], 0));
+        var amt = ((qty * d.fils) / 1000).toFixed(3);
+        html += "<tr><td>" + d.printLabel + "</td><td>" + qty + "</td><td>" + amt + "</td></tr>";
+      }
+      return html;
     }
 
     function renderReceipt(report) {
-      const row = (report.data && report.data[0]) || {};
-      const tx = report.transaction_report || {};
-      const s = state.settings;
-      const now = new Date();
+      var row = (report.data && report.data[0]) ? report.data[0] : {};
+      var tx = report.transaction_report || {};
+      var s = state.settings;
+      var now = new Date();
 
-      const buildDenomRows = (list) => list.map(d => {
-        const qty = Number(row[d.dbKey.toLowerCase()] ?? 0);
-        const amt = ((qty * d.fils) / 1000).toFixed(3);
-        return `
-          <tr>
-            <td>${d.printLabel}</td>
-            <td>${qty}</td>
-            <td>${amt}</td>
-          </tr>
-        `;
-      }).join("");
+      var notesRowsHtml = buildDenomRowsHtml(NOTES, row);
+      var coinsRowsHtml = buildDenomRowsHtml(COINS, row);
 
-      const notesRowsHtml = buildDenomRows(NOTES);
-      const coinsRowsHtml = buildDenomRows(COINS);
+      var notesTotal = Number(valOr(row.currency_total, document.getElementById("notesTotalDisplay").innerText));
+      var coinsTotal = Number(valOr(row.coin_total, document.getElementById("coinsTotalDisplay").innerText));
+      var grandTotal = Number(valOr(row.grand_total, document.getElementById("grandTotalDisplay").innerText));
+      var opnAmtNum = Number(valOr(row.opening_amount, document.getElementById("openingAmountInput").value || 0));
+      var opnDisplay = (opnAmtNum % 1 === 0) ? String(opnAmtNum) : opnAmtNum.toFixed(3);
 
-      const notesTotal = Number(row.currency_total ?? document.getElementById("notesTotalDisplay").textContent ?? 0);
-      const coinsTotal = Number(row.coin_total ?? document.getElementById("coinsTotalDisplay").textContent ?? 0);
-      const grandTotal = Number(row.grand_total ?? document.getElementById("grandTotalDisplay").textContent ?? 0);
-      const opnAmtNum = Number(row.opening_amount ?? document.getElementById("openingAmountInput").value ?? 0);
-      const opnDisplay = Number.isInteger(opnAmtNum) ? String(opnAmtNum) : opnAmtNum.toFixed(3);
+      var preferredOrder = ["Return", "Suspended", "Void", "Void All", "Credit Sales", "Vouchers"];
+      var allKeys = [];
+      var i, k;
 
-      // Render Supervisor Bill Summary sections in clean order
-      const preferredOrder = ["Return", "Suspended", "Void", "Void All", "Credit Sales", "Vouchers"];
-      const allKeys = [
-        ...preferredOrder.filter(k => tx[k] && tx[k].length > 0),
-        ...Object.keys(tx).filter(k => !preferredOrder.includes(k) && tx[k] && tx[k].length > 0)
-      ];
+      for (i = 0; i < preferredOrder.length; i++) {
+        k = preferredOrder[i];
+        if (tx[k] && tx[k].length > 0) allKeys.push(k);
+      }
+      for (k in tx) {
+        if (Object.prototype.hasOwnProperty.call(tx, k)) {
+          if (preferredOrder.indexOf(k) === -1 && tx[k] && tx[k].length > 0) {
+            allKeys.push(k);
+          }
+        }
+      }
 
-      const summaryRowsHtml = allKeys.map(cat => {
-        const itemsHtml = tx[cat].map(it => `
-          <tr>
-            <td>${escapeHtml(it.NAME || "--")}</td>
-            <td>${it.BILL_COUNT ?? 0}</td>
-            <td>${Number(it.VALUE || 0).toFixed(3)}</td>
-          </tr>
-        `).join("");
+      var summaryRowsHtml = "";
+      for (i = 0; i < allKeys.length; i++) {
+        var cat = allKeys[i];
+        var items = tx[cat];
+        summaryRowsHtml +=
+          '<tr class="rcpt-cat-row">' +
+            '<td><span class="rcpt-cat-dash"></span></td>' +
+            '<td>' + escapeHtml(cat) + '</td>' +
+            '<td><span class="rcpt-cat-dash"></span></td>' +
+          '</tr>';
 
-        return `
-          <tr class="rcpt-cat-row">
-            <td><span class="rcpt-cat-dash"></span></td>
-            <td>${escapeHtml(cat)}</td>
-            <td><span class="rcpt-cat-dash"></span></td>
-          </tr>
-          ${itemsHtml}
-        `;
-      }).join("");
+        for (var j = 0; j < items.length; j++) {
+          var it = items[j];
+          summaryRowsHtml +=
+            '<tr>' +
+              '<td>' + escapeHtml(it.NAME || "--") + '</td>' +
+              '<td>' + valOr(it.BILL_COUNT, 0) + '</td>' +
+              '<td>' + Number(valOr(it.VALUE, 0)).toFixed(3) + '</td>' +
+            '</tr>';
+        }
+      }
 
-      const revisionCount = Number(row.reprint_count ?? 1);
-      const storeSubName = (s.locName || s.locCode || "").toUpperCase();
+      if (!summaryRowsHtml) {
+        summaryRowsHtml = '<tr><td colspan="3" style="text-align:center;">No Summary Records</td></tr>';
+      }
 
-      document.getElementById("receiptContent").innerHTML = `
-        <div class="rcpt-store">
-          GRAND HYPER<br />
-          ${escapeHtml(storeSubName)}
-        </div>
+      var revisionCount = Number(valOr(row.reprint_count, 1));
+      var storeSubName = String(s.locName || s.locCode || "").toUpperCase();
 
-        <div class="rcpt-meta">
-          Date: ${formatDateShort(now)} &nbsp; ID: ${escapeHtml(state.session.id)}<br />
-          Name: ${escapeHtml(state.session.username || row.cashier_name || "")}
-        </div>
-
-        <div class="rcpt-opening">Opening Till Amount : ${opnDisplay} KD</div>
-        <div class="rcpt-section-title">Currency Denominations</div>
-
-        <table class="rcpt-table denom-tbl">
-          <thead>
-            <tr>
-              <th>Currency</th>
-              <th>Qty</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody>${notesRowsHtml}</tbody>
-        </table>
-
-        <div class="rcpt-subtotal">Total Currency: ${notesTotal.toFixed(3)} KD</div>
-        <div class="rcpt-section-title">Coins Denominations</div>
-
-        <table class="rcpt-table denom-tbl">
-          <thead>
-            <tr>
-              <th>Coins</th>
-              <th>Qty</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody>${coinsRowsHtml}</tbody>
-        </table>
-
-        <div class="rcpt-subtotal">Total Coins: ${coinsTotal.toFixed(3)} KD</div>
-        <div class="rcpt-grand">Grand Total : ${grandTotal.toFixed(3)} KD</div>
-
-        <div class="rcpt-section-title">Supervisor Bill Summary</div>
-
-        <table class="rcpt-table summary-tbl">
-          <thead>
-            <tr>
-              <th>Supervisor</th>
-              <th>Bills</th>
-              <th>Value</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${summaryRowsHtml || `<tr><td colspan="3" style="text-align:center;">No Summary Records</td></tr>`}
-          </tbody>
-        </table>
-
-        <div class="rcpt-signs">
-          <span>Supervisor Sign</span>
-          <span>Cash Officer Sign</span>
-        </div>
-
-        <div class="rcpt-stats">
-          Login Time : ${escapeHtml(row.login || "N/A")}<br />
-          First Bill: ${escapeHtml(formatOracleTo12Hr(row.first_bill))}<br />
-          Last Bill: ${escapeHtml(formatOracleTo12Hr(row.last_bill))}<br />
-          Declare Time : ${escapeHtml(formatOracleTo12Hr(row.declare))}<br />
-          Hours Spend In Counter : ${escapeHtml(row.hours_spent_in_pos || "00:00")}<br />
-          Total Served Customers : ${row.total_customer ?? 0}<br />
-          Revision Count : ${revisionCount}
-        </div>
-
-        <hr class="rcpt-divider" />
-        <div class="rcpt-generated">Generated on: ${formatGeneratedTimestamp(now)}</div>
-      `;
+      document.getElementById("receiptContent").innerHTML =
+        '<div class="rcpt-store">GRAND HYPER<br />' + escapeHtml(storeSubName) + '</div>' +
+        '<div class="rcpt-meta">' +
+          'Date: ' + formatDateShort(now) + ' &nbsp; ID: ' + escapeHtml(state.session.id) + '<br />' +
+          'Name: ' + escapeHtml(state.session.username || row.cashier_name || "") +
+        '</div>' +
+        '<div class="rcpt-opening">Opening Till Amount : ' + opnDisplay + ' KD</div>' +
+        '<div class="rcpt-section-title">Currency Denominations</div>' +
+        '<table class="rcpt-table denom-tbl">' +
+          '<thead><tr><th>Currency</th><th>Qty</th><th>Total</th></tr></thead>' +
+          '<tbody>' + notesRowsHtml + '</tbody>' +
+        '</table>' +
+        '<div class="rcpt-subtotal">Total Currency: ' + notesTotal.toFixed(3) + ' KD</div>' +
+        '<div class="rcpt-section-title">Coins Denominations</div>' +
+        '<table class="rcpt-table denom-tbl">' +
+          '<thead><tr><th>Coins</th><th>Qty</th><th>Total</th></tr></thead>' +
+          '<tbody>' + coinsRowsHtml + '</tbody>' +
+        '</table>' +
+        '<div class="rcpt-subtotal">Total Coins: ' + coinsTotal.toFixed(3) + ' KD</div>' +
+        '<div class="rcpt-grand">Grand Total : ' + grandTotal.toFixed(3) + ' KD</div>' +
+        '<div class="rcpt-section-title">Supervisor Bill Summary</div>' +
+        '<table class="rcpt-table summary-tbl">' +
+          '<thead><tr><th>Supervisor</th><th>Bills</th><th>Value</th></tr></thead>' +
+          '<tbody>' + summaryRowsHtml + '</tbody>' +
+        '</table>' +
+        '<div class="rcpt-signs">' +
+          '<span class="rcpt-sign-left">Supervisor Sign</span>' +
+          '<span class="rcpt-sign-right">Cash Officer Sign</span>' +
+        '</div>' +
+        '<div class="rcpt-stats">' +
+          'Login Time : ' + escapeHtml(row.login || "N/A") + '<br />' +
+          'First Bill: ' + escapeHtml(formatOracleTo12Hr(row.first_bill)) + '<br />' +
+          'Last Bill: ' + escapeHtml(formatOracleTo12Hr(row.last_bill)) + '<br />' +
+          'Declare Time : ' + escapeHtml(formatOracleTo12Hr(row.declare)) + '<br />' +
+          'Hours Spend In Counter : ' + escapeHtml(row.hours_spent_in_pos || "00:00") + '<br />' +
+          'Total Served Customers : ' + valOr(row.total_customer, 0) + '<br />' +
+          'Revision Count : ' + revisionCount +
+        '</div>' +
+        '<hr class="rcpt-divider" />' +
+        '<div class="rcpt-generated">Generated on: ' + formatGeneratedTimestamp(now) + '</div>';
     }
 
     function closeReceiptModal() {
-      document.getElementById("receiptModal").classList.add("hidden");
+      setVisible(document.getElementById("receiptModal"), false);
     }
 
     // ================= VOID / SUPERVISOR UNLOCK =================
     function openUnlockModal() {
       document.getElementById("unlockUserId").value = "";
       document.getElementById("unlockPassword").value = "";
-      document.getElementById("unlockError").textContent = "";
-      document.getElementById("unlockModal").classList.remove("hidden");
+      document.getElementById("unlockError").innerText = "";
+      setVisible(document.getElementById("unlockModal"), true);
       document.getElementById("unlockUserId").focus();
     }
 
     function closeUnlockModal() {
-      document.getElementById("unlockModal").classList.add("hidden");
+      setVisible(document.getElementById("unlockModal"), false);
     }
 
-    async function handleUnlock(e) {
-      e.preventDefault();
-      const errEl = document.getElementById("unlockError");
-      const btn = document.getElementById("unlockSubmitBtn");
-      errEl.textContent = "";
+    function handleUnlock(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      var errEl = document.getElementById("unlockError");
+      var btn = document.getElementById("unlockSubmitBtn");
+      errEl.innerText = "";
       btn.disabled = true;
 
-      try {
-        const res = await fetch("/cashier_login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            cashier_id: document.getElementById("unlockUserId").value.trim(),
-            password: document.getElementById("unlockPassword").value
-          })
-        });
-        const data = await res.json();
+      var body = {
+        cashier_id: trimStr(document.getElementById("unlockUserId").value),
+        password: document.getElementById("unlockPassword").value
+      };
 
-        if (!res.ok) {
-          errEl.textContent = data.message || "Invalid Void / Supervisor credentials";
+      ajax("POST", "/cashier_login", body, function (ok, status, data) {
+        btn.disabled = false;
+
+        if (!ok || !data) {
+          errEl.innerText = (data && data.message) ? data.message : "Invalid Void / Supervisor credentials";
           return;
         }
 
-        const role = (data.auth || "").toUpperCase();
+        var role = String(data.auth || "").toUpperCase();
         if (role !== "SUPERVISOR" && role !== "ADMIN") {
-          errEl.textContent = "Supervisor or Admin ID required to unlock.";
+          errEl.innerText = "Supervisor or Admin ID required to unlock.";
           return;
         }
 
         state.authorizedBy = data.id;
         state.authorizedName = data.username;
         closeUnlockModal();
-        setLockState(false, `🔓 Unlocked by ${data.username} (${data.id})`);
-      } catch (err) {
-        errEl.textContent = "Network error: " + err.message;
-      } finally {
-        btn.disabled = false;
-      }
+        setLockState(false, "Unlocked by " + data.username + " (" + data.id + ")");
+      });
+
+      return false;
     }
 
     // ================= SUPPORT =================
     function openSupportModal() {
       document.getElementById("supportMessage").value = "";
-      document.getElementById("supportStatus").textContent = "";
-      document.getElementById("supportModal").classList.remove("hidden");
+      document.getElementById("supportStatus").innerText = "";
+      setVisible(document.getElementById("supportModal"), true);
     }
 
     function closeSupportModal() {
-      document.getElementById("supportModal").classList.add("hidden");
+      setVisible(document.getElementById("supportModal"), false);
     }
 
-    async function submitSupport(e) {
-      e.preventDefault();
-      const statusEl = document.getElementById("supportStatus");
-      statusEl.textContent = "";
+    function submitSupport(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      var statusEl = document.getElementById("supportStatus");
+      statusEl.innerText = "";
 
-      try {
-        const res = await fetch("/helpus", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            Type: document.getElementById("supportType").value,
-            Message: document.getElementById("supportMessage").value.trim(),
-            UserName: state.session.username,
-            UserId: state.session.id,
-            Datetime: new Date().toISOString(),
-            PosNumber: state.settings.posNumber,
-            DevIp: state.detectedIp || state.settings.devIp,
-            LocCode: state.settings.locCode
-          })
-        });
-        const data = await res.json();
-        if (res.ok) {
+      var body = {
+        Type: document.getElementById("supportType").value,
+        Message: trimStr(document.getElementById("supportMessage").value),
+        UserName: state.session.username,
+        UserId: state.session.id,
+        Datetime: new Date().toISOString(),
+        PosNumber: state.settings.posNumber,
+        DevIp: state.detectedIp || state.settings.devIp,
+        LocCode: state.settings.locCode
+      };
+
+      ajax("POST", "/helpus", body, function (ok, status, data) {
+        if (ok) {
           closeSupportModal();
           alert("Support report sent!");
         } else {
-          statusEl.textContent = data.message || "Failed to send report";
+          statusEl.innerText = (data && data.message) ? data.message : "Failed to send report";
         }
-      } catch (err) {
-        statusEl.textContent = "Network error: " + err.message;
-      }
+      });
+
+      return false;
     }
   </script>
 </body>
